@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110f"><title>スピード神経衰弱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14110f;--ink:#f3e9d8;--mut:#a89a85;--acc:#d4a24c;--card:#241d18;--me:#ff6f91;--op:#4da3ff;--mint:#8fe0cf;--bad:#e5645a;--ok:#6fcf8e;--pop:"Mochiy Pop One","Hiragino Maru Gothic ProN","Arial Rounded MT Bold",system-ui,sans-serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-tap-highlight-color:transparent}
+.hidden{display:none!important}
+.screen{position:relative;height:100%;display:flex;flex-direction:column}
+#lobby{overflow:auto;justify-content:safe center;align-items:center;gap:12px;padding:20px;text-align:center}
+#lobby h1{margin:0;font-size:28px;letter-spacing:.1em;color:var(--acc)}
+input{width:100%;max-width:300px;box-sizing:border-box;padding:12px;font-size:16px;font-family:inherit;border-radius:10px;border:1px solid #4a3d31;background:var(--card);color:var(--ink)}
+input:focus{outline:none;border-color:var(--acc)}
+button{font-family:inherit;font-size:17px;font-weight:700;padding:14px 24px;border:0;border-radius:12px;background:var(--acc);color:#1a1209}
+button:active{opacity:.85}
+button:disabled{opacity:.4}
+button.sub{background:transparent;color:var(--mut);font-size:13px;padding:6px 10px;font-weight:400}
+button.sub:active{opacity:1}
+.err{color:var(--bad);min-height:20px;font-size:14px}
+.note{color:var(--mut);font-size:12px;max-width:300px;line-height:1.6}
+header{display:flex;justify-content:space-between;align-items:center;padding:6px 14px;font-size:13px;color:var(--mut)}
+.qrbox{background:#fff;padding:8px;border-radius:8px;display:inline-block;line-height:0}
+#qb2{padding:5px}
+
+#score{display:flex;align-items:stretch;gap:8px;padding:2px 12px 8px}
+.pl{flex:1;position:relative;background:var(--card);border-radius:10px;padding:7px 12px 11px;border:1px solid #4a3d31;display:flex;align-items:center;justify-content:space-between;gap:8px;overflow:hidden;min-width:0}
+.pl.me{color:var(--me)}
+.pl.op{color:var(--op)}
+.pl .nm{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pl b{font-size:24px;font-weight:700;line-height:1}
+.pl .bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:currentColor;opacity:0;transform-origin:left}
+.pl.lk{background:#3a1f1c}
+.pl.lk .bar{animation:cd 1.5s linear forwards}
+@keyframes cd{0%{opacity:1;transform:scaleX(1)}100%{opacity:1;transform:scaleX(0)}}
+.pl b.bump{animation:bump .45s ease-out}
+@keyframes bump{40%{transform:scale(1.6)}100%{transform:scale(1)}}
+.vs{align-self:center;font-size:11px;color:var(--mut);text-align:center;white-space:pre-line;min-width:34px;line-height:1.3}
+
+#bw{position:relative;flex:1;min-height:0;display:flex;justify-content:center;padding:0 10px 6px}
+#board{height:100%;max-width:100%;aspect-ratio:5/6.4;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(6,1fr);gap:7px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.cell{position:relative;perspective:700px;min-width:0;min-height:0;container-type:size}
+.cell::before{content:"";position:absolute;inset:0;border-radius:12px;background:#f3e9d80f}
+.card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.3,1.35,.5,1);cursor:pointer}
+.card.up{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;border:3px solid #fff;box-shadow:0 3px 0 #0000005c}
+.back{background:radial-gradient(circle,#ffffffb0 0 22%,transparent 25%) 0 0/16px 16px,var(--mint);color:#ffffffcc;font:400 26px var(--pop);font-size:min(46cqw,30cqh)}
+.front{transform:rotateY(180deg);background:hsl(var(--h) 90% 91%)}
+.card.mine .front{border-color:var(--me);box-shadow:0 0 0 2px var(--me),0 3px 0 #0000005c}
+.card.theirs .front{border-color:var(--op);box-shadow:0 0 0 2px var(--op),0 3px 0 #0000005c}
+.num{font:400 30px/1 var(--pop);font-size:clamp(24px,9vw,42px);font-size:min(58cqw,38cqh);color:hsl(var(--h) 75% 48%);text-shadow:0 2px 0 #fff}
+.fc{position:relative;display:block;width:50cqw;height:12cqw;margin-top:3cqw}
+.fc::before,.fc::after{content:"";position:absolute;top:0;width:4cqw;height:4cqw;border-radius:50%;background:hsl(var(--h) 45% 28%)}
+.fc::before{left:11cqw}.fc::after{right:11cqw}
+.fc i{position:absolute;left:50%;top:2cqw;width:7cqw;height:4cqw;margin-left:-3.5cqw;border-bottom:1.4cqw solid hsl(var(--h) 45% 28%);border-radius:0 0 7cqw 7cqw}
+.fc b{position:absolute;top:4.5cqw;width:6cqw;height:3.4cqw;border-radius:50%;background:#ff8fb0a6}
+.fc b:first-child{left:2cqw}.fc b:last-child{right:2cqw}
+.card.got{pointer-events:none;animation:vanish .4s ease-in .9s forwards}
+.card.gone{visibility:hidden;pointer-events:none}
+@keyframes vanish{from{opacity:1}to{opacity:0;transform:rotateY(180deg) scale(.2)}}
+.card.bad{animation:wob .5s}
+@keyframes wob{20%{translate:-4px 0}40%{translate:4px 0}60%{translate:-3px 0}80%{translate:3px 0}}
+#flash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;font-size:46px;font-weight:800;color:#fff;-webkit-text-stroke:0;text-shadow:0 4px 0 var(--me),0 0 0 var(--me),3px 0 0 var(--me),-3px 0 0 var(--me),0 -3px 0 var(--me)}
+#flash.on{animation:pop 1.1s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.12)}35%{transform:scale(1)}75%{opacity:1}100%{opacity:0}}
+
+#panel{padding:4px 16px 12px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+#msg{white-space:pre-line;min-height:22px;font-size:14px;line-height:1.5}
+#big{font-size:22px;font-weight:800;min-height:0}
+details{font-size:12px;color:var(--mut);max-width:380px;text-align:left}
+</style></head><body>
+<div id="lobby" class="screen">
+ <h1>🃏 スピード神経衰弱</h1>
+ <div class="note">同じ合言葉を入力した2人で、同時にめくって対戦します</div>
+ <input id="code" placeholder="合言葉" maxlength="24" autocomplete="off">
+ <input id="name" placeholder="ニックネーム（任意）" maxlength="10" autocomplete="off">
+ <button id="join">入室する</button>
+ <div class="err" id="err"></div>
+ <div class="qrbox" id="qb1"></div><div class="note">このQRコードから相手もアプリを開けます</div>
+</div>
+<div id="game" class="screen hidden">
+ <header><span id="room"></span><span><button class="sub" id="snd">🔊</button><button class="sub" id="leave">退室</button></span></header>
+ <div id="score">
+  <div class="pl me" id="p1"><span class="nm" id="n1"></span><b id="s1">0</b><i class="bar"></i></div>
+  <div class="vs" id="tally">VS</div>
+  <div class="pl op" id="p2"><b id="s2">0</b><span class="nm" id="n2"></span><i class="bar"></i></div>
+ </div>
+ <div id="bw"><div id="board"></div><div id="flash"></div></div>
+ <div id="panel">
+  <div id="big"></div><div id="msg"></div>
+  <div class="qrbox hidden" id="qb2"></div>
+  <button id="act" class="hidden"></button>
+  <details><summary>ルール</summary>順番はありません。2人が同時に、好きなカードを2枚めくります。同じ数字なら、そのペアをゲットして1点。ちがう数字なら1.5秒間そのまま表向きになり、その間は次のカードをめくれません（もう1人は遊び続けられます）。相手がめくった1枚目と同じ数字のカードが出ているときは、自分の1枚目と合わせて横取りもできます。全部のカードがなくなったら終了。ゲットしたペアが多い方の勝ちです。</details>
+ </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const NC=30,LOCK_MS=1500;
+let S=null,seat=null,uid,lastSig=null,lastPhase=null;
+try{uid=localStorage.getItem('cc_uid');if(!uid){uid=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('cc_uid',uid)}}catch(e){uid=Math.random().toString(36).slice(2)}
+const other=s=>s==='A'?'B':'A';
+const APP_URL=location.href.split(/[?#]/)[0];
+
+/* ---------- サウンド（WebAudioで合成） ---------- */
+let AC=null,mute=false;
+try{mute=localStorage.getItem('sj_mute')==='1'}catch(e){}
+function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function tone(f,t0,d,type,vol){if(!AC||mute||AC.state!=='running')return;
+ const t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+ g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+const sTick=()=>tone(660,0,.07,'triangle',.12);
+const sOk=()=>{tone(784,0,.12,'sine',.18);tone(1047,.1,.12,'sine',.18);tone(1319,.2,.22,'sine',.18)};
+const sNg=()=>{tone(220,0,.18,'sawtooth',.07);tone(165,.12,.25,'sawtooth',.07)};
+
+/* ---------- ゲーム状態 ---------- */
+const emptyRound=()=>({deck:Array(NC).fill(0),st:Array(NC).fill(0),o:Array(NC).fill(null),sel:{A:[],B:[]},lk:{A:false,B:false},sc:{A:0,B:0},out:null});
+/* st: 0=裏 1=表（めくり中）2=獲得済み / o: めくった人 / sel: 各自のめくり中カード / lk: ハズレ待機中 */
+function deal(){const d=[];for(let i=1;i<=15;i++)d.push(i,i);for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
+const fresh=p=>Object.assign({v:1,p,w:{A:0,B:0},dr:0,round:0,phase:'wait'},emptyRound(),{deck:deal()});
+const hash=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^h1>>>16,2246822507)^Math.imul(h2^h2>>>13,3266489909);h2=Math.imul(h2^h2>>>16,2246822507)^Math.imul(h1^h1>>>13,3266489909);return(h2>>>0).toString(36)+(h1>>>0).toString(36)};
+
+/* ---------- 通信（PeerJS：先に入った人がホストで判定を行う） ---------- */
+let peer=null,conns=[],isGuest=false,hostId='',retry=0,leaving=true,timer=null,myName='';
+const tm={A:null,B:null};
+function err(m){$('err').textContent=m}
+function send(){const m={t:'state',S};conns.forEach(c=>c.open&&c.send(m))}
+function push(u){S=Object.assign({},S,u,{v:S.v+1});send();renderUI();if(!isGuest)ensureTimers()}
+function setSeat(){seat=S.p.A.id===uid?'A':(S.p.B&&S.p.B.id===uid?'B':null)}
+function qr(el,text,size){el.innerHTML='';try{new QRCode(el,{text,width:size,height:size,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+
+/* 操作：ホストは直接処理、ゲストはホストへ送信 */
+function doAct(a){if(!S||!seat)return;
+ if(!isGuest)act(a,seat);
+ else conns.forEach(c=>c.open&&c.send({t:'act',uid,a}))}
+
+/* ハズレの1.5秒後にカードを裏へ戻す（ホストのみ） */
+function ensureTimers(){if(!S)return;
+ ['A','B'].forEach(sd=>{if(S.lk[sd]&&!tm[sd]){const rd=S.round;
+  tm[sd]=setTimeout(()=>{tm[sd]=null;if(!S||S.round!==rd||!S.lk[sd])return;
+   const st=S.st.slice(),o=S.o.slice();S.sel[sd].forEach(i=>{st[i]=0;o[i]=null});
+   push({st,o,sel:{...S.sel,[sd]:[]},lk:{...S.lk,[sd]:false}})},LOCK_MS)}})}
+function newRound(){['A','B'].forEach(s=>{clearTimeout(tm[s]);tm[s]=null});
+ push({...emptyRound(),deck:deal(),phase:'play',round:S.round+1})}
+
+/* 判定（ホストのみ） */
+function act(a,sd){if(!S||!a)return;
+ if(a.k==='start'){if(S.phase==='ready'||S.phase==='done')newRound();return}
+ if(a.k!=='flip')return;
+ const i=a.i,opp=other(sd);
+ if((S.phase!=='play'&&S.phase!=='wait')||S.lk[sd]||S.sel[sd].length>=2||!(i>=0&&i<NC))return;
+ const st=S.st.slice(),o=S.o.slice(),mine=S.sel[sd];let u=null;
+ const score=(x,y)=>{st[x]=st[y]=2;u.sc={...S.sc,[sd]:S.sc[sd]+1};
+  if(st.every(v=>v===2)){
+   if(S.phase==='wait'){setTimeout(()=>{if(S&&S.phase==='wait')push({...emptyRound(),deck:deal()})},1800)}
+   else{const A=u.sc.A,B=u.sc.B;u.phase='done';u.out=A===B?'draw':A>B?'A':'B';
+    if(u.out==='draw')u.dr=S.dr+1;else u.w={...S.w,[u.out]:S.w[u.out]+1}}}};
+ if(S.st[i]===0){
+  st[i]=1;o[i]=sd;const sel={...S.sel,[sd]:[...mine,i]};u={st,o,sel};
+  if(sel[sd].length===2){const[x,y]=sel[sd];
+   if(S.deck[x]===S.deck[y]){u.sel={...sel,[sd]:[]};score(x,y)}
+   else u.lk={...S.lk,[sd]:true}}}
+ else if(S.st[i]===1&&mine.length===1&&S.sel[opp].length===1&&S.sel[opp][0]===i&&S.deck[i]===S.deck[mine[0]]){
+  /* 相手が1枚だけめくっているカードを、同じ数字なら横取り */
+  o[i]=sd;u={st,o,sel:{A:[],B:[]}};score(mine[0],i)}
+ if(u)push(u)}
+
+function tap(i){unlock();
+ if(!S||!seat||(S.phase!=='play'&&S.phase!=='wait')||S.lk[seat]||S.sel[seat].length>=2)return;
+ if(S.st[i]===0||(S.st[i]===1&&S.o[i]!==seat))doAct({k:'flip',i})}
+
+function attach(c){
+ c.on('open',()=>{if(!conns.includes(c))conns.push(c);retry=0;c.send({t:'hello',uid,name:myName})});
+ c.on('data',d=>{if(d&&d.t)recv(d)});
+ const gone=()=>{conns=conns.filter(x=>x!==c);if(isGuest&&!leaving)reopen()};
+ c.on('close',gone);c.on('error',gone)}
+function reopen(){if(leaving)return;
+ if(++retry>20){leave();err('接続できませんでした。時間をおいて入り直してください');return}
+ $('msg').textContent='接続中…';clearTimeout(timer);timer=setTimeout(start,2000)}
+function start(){if(leaving)return;
+ try{peer&&peer.destroy()}catch(e){}
+ conns=[];isGuest=false;const p=new Peer(hostId);peer=p;
+ p.on('open',()=>{if(peer!==p)return;setTimeout(()=>{if(!S&&peer===p&&!leaving){S=fresh({A:{id:uid,name:myName}});setSeat();send();renderUI()}},1500)});
+ p.on('connection',attach);
+ p.on('disconnected',()=>{if(!p.destroyed)p.reconnect()});
+ p.on('error',e=>{if(peer!==p)return;if(e.type==='unavailable-id'){p.destroy();asGuest()}else if(e.type!=='peer-unavailable')reopen()})}
+function asGuest(){isGuest=true;const g=new Peer();peer=g;
+ g.on('open',()=>{if(peer===g)attach(g.connect(hostId,{reliable:true}))});
+ g.on('error',()=>{if(peer===g)reopen()});
+ g.on('disconnected',()=>{if(!g.destroyed)g.reconnect()})}
+function join(){
+ const code=$('code').value.trim().toLowerCase(),name=$('name').value.trim()||'プレイヤー';
+ if(!code)return err('合言葉を入力してください');
+ if(typeof Peer==='undefined')return err('通信ライブラリを読み込めませんでした。再読み込みしてください');
+ err('');myName=name;S=null;seat=null;lastSig=null;lastPhase=null;leaving=false;retry=0;hostId='shinkei-'+hash(code);
+ $('room').textContent='合言葉：'+code;$('lobby').classList.add('hidden');$('game').classList.remove('hidden');
+ $('msg').textContent='接続中…';$('act').classList.add('hidden');$('big').textContent='';
+ qr($('qb2'),APP_URL+'?r='+encodeURIComponent(code),84);
+ start()}
+function recv(d){
+ if(d.t==='hello'){if(!S||!seat||d.uid===uid)return;const p=S.p;
+  if(!p.B&&p.A.id!==d.uid){if(seat==='A')push({p:{...p,B:{id:d.uid,name:d.name}},phase:'ready',...emptyRound()})}
+  else send()}
+ else if(d.t==='act'){if(isGuest||!S||!S.p.B)return;
+  const sd=S.p.A.id===d.uid?'A':(S.p.B.id===d.uid?'B':null);if(sd)act(d.a,sd)}
+ else if(d.t==='state'&&d.S){if(S&&d.S.v<=S.v)return;S=d.S;setSeat();
+  if(!seat){if(S.p.B){leave();err('この部屋は満員です')}return}
+  renderUI()}}
+function leave(){leaving=true;clearTimeout(timer);['A','B'].forEach(s=>{clearTimeout(tm[s]);tm[s]=null});
+ try{peer&&peer.destroy()}catch(e){}peer=null;conns=[];S=null;seat=null;
+ $('game').classList.add('hidden');$('lobby').classList.remove('hidden')}
+
+/* ---------- 画面 ---------- */
+const cells=[];
+function buildBoard(){const b=$('board');
+ for(let i=0;i<NC;i++){const cell=document.createElement('div');cell.className='cell';
+  cell.innerHTML='<div class="card"><div class="side back">?</div><div class="side front"><span class="num"></span><span class="fc"><b></b><i></i><b></b></span></div></div>';
+  cell.addEventListener('pointerdown',e=>{e.preventDefault();tap(i)});b.appendChild(cell);cells.push(cell)}}
+function flash(t){const f=$('flash');f.textContent=t;f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
+function bump(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+let lastScore={me:0,op:0};
+function renderUI(){if(!S||!seat)return;const me=seat,op=other(seat),on=S.p[op]?S.p[op].name:'相手';
+ $('n1').textContent=S.p[me].name;$('n2').textContent=on;
+ $('s1').textContent=S.sc[me];$('s2').textContent=S.sc[op];
+ if(S.sc[me]>lastScore.me)bump('s1');if(S.sc[op]>lastScore.op)bump('s2');lastScore={me:S.sc[me],op:S.sc[op]};
+ $('tally').textContent=(S.w.A||S.w.B||S.dr)?'通算\n'+S.w[me]+' - '+S.w[op]:'VS';
+ $('p1').classList.toggle('lk',!!S.lk[me]);$('p2').classList.toggle('lk',!!S.lk[op]);
+
+ /* サウンド */
+ const tot=S.sc.A+S.sc.B,sig={r:S.round,tot,lk:(S.lk.A?1:0)+(S.lk.B?1:0),f:S.st.filter(v=>v===1).length+2*tot};
+ if(lastSig&&lastSig.r===sig.r){if(sig.tot>lastSig.tot)sOk();else if(sig.lk>lastSig.lk)sNg();else if(sig.f>lastSig.f)sTick()}
+ lastSig=sig;
+
+ /* ボード */
+ for(let i=0;i<NC;i++){const cell=cells[i],c=cell.firstChild,st=S.st[i],o=S.o[i],v=S.deck[i];
+  if(v&&cell.dataset.v!=v){cell.dataset.v=v;c.querySelector('.num').textContent=v;cell.style.setProperty('--h',(v-1)*24+10)}
+  let g=cell.dataset.g||'';
+  if(st===2){if(cell.dataset.s!=='2')g=(cell.dataset.s==='0'||cell.dataset.s==='1')?'got':'gone'}else g='';
+  cell.dataset.s=st;cell.dataset.g=g;
+  const w=['card'];if(st)w.push('up');if(o)w.push(o===me?'mine':'theirs');if(g)w.push(g);if(st===1&&o&&S.lk[o])w.push('bad');
+  const cls=w.join(' ');if(c.className!==cls)c.className=cls}
+
+ /* 演出 */
+ if(lastPhase!==null){
+  if(S.phase==='play'&&lastPhase!=='play')flash('スタート！');
+  if(S.phase==='done'&&lastPhase==='play')flash(S.out==='draw'?'ひきわけ':S.out===me?'かち！':'まけ…')}
+ lastPhase=S.phase;
+
+ /* 下のパネル */
+ const act=$('act'),msg=$('msg'),big=$('big');big.textContent='';
+ $('qb2').classList.toggle('hidden',S.phase!=='wait');
+ if(S.phase==='wait'){msg.textContent=S.lk[me]?'ハズレ…！ ちょっと待ってね':'相手の入室待ち…（待つ間は1人で練習できます）\nQRコードか合言葉を相手に伝えてね';act.classList.add('hidden');return}
+ if(S.phase==='ready'){msg.textContent='2人そろいました！';act.textContent='スタート！';act.classList.remove('hidden');act.disabled=false;return}
+ if(S.phase==='play'){act.classList.add('hidden');
+  msg.textContent=S.lk[me]?'ハズレ…！ ちょっと待ってね':S.sel[me].length===1?'もう1枚めくろう':'好きなカードをタップ！\n順番なし、2人同時にスタート';return}
+ big.textContent=S.out==='draw'?'ひきわけ':S.out===me?'あなたの勝ち！ 🎉':'相手の勝ち…';
+ big.style.color=S.out==='draw'?'var(--ink)':S.out===me?'var(--ok)':'var(--bad)';
+ msg.textContent='あなた '+S.sc[me]+' ペア　'+on+' '+S.sc[op]+' ペア';
+ act.textContent='もう一度あそぶ';act.classList.remove('hidden');act.disabled=false}
+
+$('act').onclick=()=>{unlock();doAct({k:'start'})};
+$('join').onclick=join;
+$('leave').onclick=leave;
+['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,unlock,{passive:true}));
+$('snd').textContent=mute?'🔇':'🔊';
+$('snd').onclick=()=>{mute=!mute;try{localStorage.setItem('sj_mute',mute?'1':'0')}catch(e){}$('snd').textContent=mute?'🔇':'🔊';unlock();if(!mute&&AC)AC.resume().then(sOk).catch(()=>{})};
+buildBoard();
+qr($('qb1'),APP_URL,130);
+try{const r=new URLSearchParams(location.search).get('r');if(r)$('code').value=r}catch(e){}
+</script></body></html>
