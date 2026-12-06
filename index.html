@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14110f"><title>スピード神経衰弱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#14110f;--ink:#f3e9d8;--mut:#a89a85;--acc:#d4a24c;--card:#241d18;--me:#ff6f91;--op:#4da3ff;--mint:#8fe0cf;--bad:#e5645a;--ok:#6fcf8e;--pop:"Mochiy Pop One","Hiragino Maru Gothic ProN","Arial Rounded MT Bold",system-ui,sans-serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-tap-highlight-color:transparent}
 .hidden{display:none!important}
 .screen{position:relative;height:100%;display:flex;flex-direction:column}
@@ -272,6 +272,10 @@ $('leave').onclick=leave;
 ['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,unlock,{passive:true}));
 $('snd').textContent=mute?'🔇':'🔊';
 $('snd').onclick=()=>{mute=!mute;try{localStorage.setItem('sj_mute',mute?'1':'0')}catch(e){}$('snd').textContent=mute?'🔇':'🔊';unlock();if(!mute&&AC)AC.resume().then(sOk).catch(()=>{})};
+/* ズーム禁止（iOS Safariはviewportだけでは止まらないため） */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+let lastTE=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTE<350&&!/^(INPUT|TEXTAREA|SUMMARY)$/.test(e.target.tagName))e.preventDefault();lastTE=n},{passive:false});
 buildBoard();
 qr($('qb1'),APP_URL,130);
 try{const r=new URLSearchParams(location.search).get('r');if(r)$('code').value=r}catch(e){}
