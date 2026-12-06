@@ -92,7 +92,7 @@ details{font-size:12px;color:var(--mut);max-width:380px;text-align:left}
   <div id="big"></div><div id="msg"></div>
   <div class="qrbox hidden" id="qb2"></div>
   <button id="act" class="hidden"></button>
-  <details><summary>ルール</summary>順番はありません。2人が同時に、好きなカードを2枚めくります。同じ数字なら、そのペアをゲットして1点。ちがう数字なら1.5秒間そのまま表向きになり、その間は次のカードをめくれません（もう1人は遊び続けられます）。相手がめくった1枚目と同じ数字のカードが出ているときは、自分の1枚目と合わせて横取りもできます。全部のカードがなくなったら終了。ゲットしたペアが多い方の勝ちです。</details>
+  <details><summary>ルール</summary>順番はありません。2人が同時に、好きなカードを2枚めくります。同じ数字なら、そのペアをゲットして1点。ちがう数字なら1.5秒間そのまま表向きになり、その間は次のカードをめくれません（もう1人は遊び続けられます）。相手がハズレで待機中の2枚のどちらかと同じ数字を自分が1枚目でめくったら、その場でペアをゲットできます（相手が1枚目だけめくっているカードを、自分の2枚目で横取りするのもOK）。全部のカードがなくなったら終了。ゲットしたペアが多い方の勝ちです。</details>
  </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -142,7 +142,7 @@ function doAct(a){if(!S||!seat)return;
 function ensureTimers(){if(!S)return;
  ['A','B'].forEach(sd=>{if(S.lk[sd]&&!tm[sd]){const rd=S.round;
   tm[sd]=setTimeout(()=>{tm[sd]=null;if(!S||S.round!==rd||!S.lk[sd])return;
-   const st=S.st.slice(),o=S.o.slice();S.sel[sd].forEach(i=>{st[i]=0;o[i]=null});
+   const st=S.st.slice(),o=S.o.slice();S.sel[sd].forEach(i=>{if(st[i]===1){st[i]=0;o[i]=null}});
    push({st,o,sel:{...S.sel,[sd]:[]},lk:{...S.lk,[sd]:false}})},LOCK_MS)}})}
 function newRound(){['A','B'].forEach(s=>{clearTimeout(tm[s]);tm[s]=null});
  push({...emptyRound(),deck:deal(),phase:'play',round:S.round+1})}
@@ -160,13 +160,17 @@ function act(a,sd){if(!S||!a)return;
    else{const A=u.sc.A,B=u.sc.B;u.phase='done';u.out=A===B?'draw':A>B?'A':'B';
     if(u.out==='draw')u.dr=S.dr+1;else u.w={...S.w,[u.out]:S.w[u.out]+1}}}};
  if(S.st[i]===0){
+  /* 相手がハズレで待機中の2枚のどちらかと、自分の1枚目が同じ数字なら即ゲット */
+  const j=(mine.length===0&&S.lk[opp])?S.sel[opp].find(k=>S.st[k]===1&&S.deck[k]===S.deck[i]):undefined;
+  if(j!==undefined){o[i]=sd;o[j]=sd;u={st,o,sel:{...S.sel,[opp]:S.sel[opp].filter(x=>x!==j)}};score(i,j)}
+  else{
   st[i]=1;o[i]=sd;const sel={...S.sel,[sd]:[...mine,i]};u={st,o,sel};
   if(sel[sd].length===2){const[x,y]=sel[sd];
    if(S.deck[x]===S.deck[y]){u.sel={...sel,[sd]:[]};score(x,y)}
-   else u.lk={...S.lk,[sd]:true}}}
- else if(S.st[i]===1&&mine.length===1&&S.sel[opp].length===1&&S.sel[opp][0]===i&&S.deck[i]===S.deck[mine[0]]){
-  /* 相手が1枚だけめくっているカードを、同じ数字なら横取り */
-  o[i]=sd;u={st,o,sel:{A:[],B:[]}};score(mine[0],i)}
+   else u.lk={...S.lk,[sd]:true}}}}
+ else if(S.st[i]===1&&mine.length===1&&S.sel[opp].includes(i)&&S.deck[i]===S.deck[mine[0]]){
+  /* 相手がめくっているカード（1枚目・ハズレ待機中）を、同じ数字なら2枚目として横取り */
+  o[i]=sd;u={st,o,sel:{[sd]:[],[opp]:S.sel[opp].filter(x=>x!==i)}};score(mine[0],i)}
  if(u)push(u)}
 
 function tap(i){unlock();
