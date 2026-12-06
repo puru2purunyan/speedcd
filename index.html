@@ -66,8 +66,9 @@ header{display:flex;justify-content:space-between;align-items:center;padding:6px
 #flash.on{animation:pop 1.1s ease-out}
 @keyframes pop{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.12)}35%{transform:scale(1)}75%{opacity:1}100%{opacity:0}}
 
-#panel{padding:4px 16px 12px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
-#msg{white-space:pre-line;min-height:22px;font-size:14px;line-height:1.5}
+#panel{flex:none;height:176px;box-sizing:border-box;overflow-y:auto;padding:4px 16px 12px;text-align:center;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;align-items:center}
+#panel>*{flex:none}
+#msg{white-space:pre-line;min-height:42px;font-size:14px;line-height:1.5}
 #big{font-size:22px;font-weight:800;min-height:0}
 details{font-size:12px;color:var(--mut);max-width:380px;text-align:left}
 </style></head><body>
@@ -257,7 +258,7 @@ function renderUI(){if(!S||!seat)return;const me=seat,op=other(seat),on=S.p[op]?
  /* 下のパネル */
  const act=$('act'),msg=$('msg'),big=$('big');big.textContent='';
  $('qb2').classList.toggle('hidden',S.phase!=='wait');
- if(S.phase==='wait'){msg.textContent=S.lk[me]?'ハズレ…！ ちょっと待ってね':'相手の入室待ち…（待つ間は1人で練習できます）\nQRコードか合言葉を相手に伝えてね';act.classList.add('hidden');return}
+ if(S.phase==='wait'){msg.textContent=S.lk[me]?'ハズレ…！ ちょっと待ってね':'相手の入室待ち…1人で練習できます\nQRか合言葉を相手に伝えてね';act.classList.add('hidden');return}
  if(S.phase==='ready'){msg.textContent='2人そろいました！';act.textContent='スタート！';act.classList.remove('hidden');act.disabled=false;return}
  if(S.phase==='play'){act.classList.add('hidden');
   msg.textContent=S.lk[me]?'ハズレ…！ ちょっと待ってね':S.sel[me].length===1?'もう1枚めくろう':'好きなカードをタップ！\n順番なし、2人同時にスタート';return}
